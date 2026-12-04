@@ -7,7 +7,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $enc = Join-Path $env:LOCALAPPDATA 'layoutcopilot\gh.enc'
 if (-not (Test-Path $enc)) { throw "missing token file: $enc (run tools\set-token.ps1 first)" }
-$secure = [System.IO.File]::ReadAllText($enc) | ConvertTo-SecureString
+$secure = [System.IO.File]::ReadAllText($enc).Trim() | ConvertTo-SecureString
 $bstr = [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
 try { $token = [System.Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) }
 finally { [System.Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
