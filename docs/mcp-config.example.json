@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "layout-copilot": {
+      "command": "node",
+      "args": [
+        "E:\\AI\\deepseek工作区\\projects\\layout-copilot\\bin\\lpc.js",
+        "serve",
+        "--project",
+        "E:\\单片机\\嘉立创\\555呼吸灯板\\555呼吸灯板.eprj3"
+      ],
+      "env": {
+        "LCEDA_EXE": "E:\\单片机\\嘉立创\\lceda-pro\\lceda-pro.exe"
+      }
+    }
+  }
+}

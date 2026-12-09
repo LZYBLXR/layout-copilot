@@ -1,0 +1,1303 @@
+{
+  "schemaVersion": 1,
+  "collectedAt": "2026-12-09T02:52:24.205Z",
+  "warnings": [],
+  "project": {
+    "uuid": "30a1d40bc083089974bad06464bea137bb2f4b40795ec472f0b9281362c86422",
+    "name": "/555呼吸灯板",
+    "friendlyName": "555呼吸灯板",
+    "description": "锂电池供电 NE555 呼吸灯板，Type-C 输入 + TP4056 充电",
+    "folderUuid": "E:\\单片机\\嘉立创",
+    "boardName": "Board1",
+    "schematicName": "Schematic1",
+    "pcbName": "PCB1"
+  },
+  "board": {
+    "name": "Board1"
+  },
+  "schematic": {
+    "name": "Schematic1",
+    "pageName": "P3",
+    "pageUuid": "79291269773b80b9",
+    "pageCount": 1,
+    "components": [
+      {
+        "designator": "U1",
+        "partType": "TLC555QDRG4",
+        "value": "TLC555",
+        "footprint": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "description": "TLC555 2.1MHz、250μA、低功耗计时器",
+        "supplierPart": "C7707",
+        "manufacturer": "TI(德州仪器)",
+        "addIntoBom": true
+      },
+      {
+        "designator": "R1",
+        "partType": "MCR03ERTF3302",
+        "value": "33k",
+        "footprint": "R0603",
+        "description": "电阻类型:厚膜电阻;阻值:33kΩ;精度:±1%;功率:100mW;最大工作电压:50V;温度系数:±100ppm/℃;",
+        "supplierPart": "C224702",
+        "manufacturer": "ROHM(罗姆)",
+        "addIntoBom": true
+      },
+      {
+        "designator": "R2",
+        "partType": "1M",
+        "value": "1M",
+        "footprint": "R0603",
+        "description": "",
+        "supplierPart": "C9900012832",
+        "manufacturer": "",
+        "addIntoBom": true
+      },
+      {
+        "designator": "C1",
+        "partType": "CA45-A-16V-1uF-M",
+        "value": "1uF",
+        "footprint": "CAP-SMD_L3.2-W1.6-RD",
+        "description": "容值:1uF;精度:±20%;额定电压:16V;等效串联电阻(ESR):10Ω@100kHz;",
+        "supplierPart": "C7442628",
+        "manufacturer": "CEC(振华新云)",
+        "addIntoBom": true
+      },
+      {
+        "designator": "C2",
+        "partType": "100nF/0603/50V",
+        "value": "100nF",
+        "footprint": "C0603",
+        "description": "",
+        "supplierPart": "C9900013340",
+        "manufacturer": "",
+        "addIntoBom": true
+      },
+      {
+        "designator": "R3",
+        "partType": "MCR03ERTF3302",
+        "value": "33k",
+        "footprint": "R0603",
+        "description": "电阻类型:厚膜电阻;阻值:33kΩ;精度:±1%;功率:100mW;最大工作电压:50V;温度系数:±100ppm/℃;",
+        "supplierPart": "C224702",
+        "manufacturer": "ROHM(罗姆)",
+        "addIntoBom": true
+      },
+      {
+        "designator": "R7",
+        "partType": "MCR03ERTF3302",
+        "value": "33k",
+        "footprint": "R0603",
+        "description": "电阻类型:厚膜电阻;阻值:33kΩ;精度:±1%;功率:100mW;最大工作电压:50V;温度系数:±100ppm/℃;",
+        "supplierPart": "C224702",
+        "manufacturer": "ROHM(罗姆)",
+        "addIntoBom": true
+      },
+      {
+        "designator": "R8",
+        "partType": "CR0603-FX-2702ELF",
+        "value": "27k",
+        "footprint": "R0603",
+        "description": "电阻类型:厚膜电阻;阻值:27kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;",
+        "supplierPart": "C2076656",
+        "manufacturer": "BOURNS",
+        "addIntoBom": true
+      },
+      {
+        "designator": "C3",
+        "partType": "CAP-SMD 4*5 10uF ±10% 16V",
+        "value": "10uF",
+        "footprint": "CAP-SMD_BD4.0-L4.3-W4.3-LS5.3-FD",
+        "description": "",
+        "supplierPart": "C9900020910",
+        "manufacturer": "",
+        "addIntoBom": true
+      },
+      {
+        "designator": "U2",
+        "partType": "TLC555QDRG4",
+        "value": "TLC555",
+        "footprint": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "description": "TLC555 2.1MHz、250μA、低功耗计时器",
+        "supplierPart": "C7707",
+        "manufacturer": "TI(德州仪器)",
+        "addIntoBom": true
+      },
+      {
+        "designator": "R4",
+        "partType": "MCR03ERTF3302",
+        "value": "33k",
+        "footprint": "R0603",
+        "description": "电阻类型:厚膜电阻;阻值:33kΩ;精度:±1%;功率:100mW;最大工作电压:50V;温度系数:±100ppm/℃;",
+        "supplierPart": "C224702",
+        "manufacturer": "ROHM(罗姆)",
+        "addIntoBom": true
+      },
+      {
+        "designator": "R5",
+        "partType": "MCR03ERTF3302",
+        "value": "33k",
+        "footprint": "R0603",
+        "description": "电阻类型:厚膜电阻;阻值:33kΩ;精度:±1%;功率:100mW;最大工作电压:50V;温度系数:±100ppm/℃;",
+        "supplierPart": "C224702",
+        "manufacturer": "ROHM(罗姆)",
+        "addIntoBom": true
+      },
+      {
+        "designator": "C4",
+        "partType": "100nF/0603/50V",
+        "value": "100nF",
+        "footprint": "C0603",
+        "description": "",
+        "supplierPart": "C9900013340",
+        "manufacturer": "",
+        "addIntoBom": true
+      },
+      {
+        "designator": "R6",
+        "partType": "SCR0603J220R",
+        "value": "220R",
+        "footprint": "R0603",
+        "description": "电阻类型:厚膜电阻;阻值:220Ω;精度:±5%;功率:100mW;最大工作电压:75V;",
+        "supplierPart": "C3017752",
+        "manufacturer": "VO(翔胜)",
+        "addIntoBom": true
+      },
+      {
+        "designator": "D1",
+        "partType": "HX_R_002(RED)",
+        "value": "RED",
+        "footprint": "LED0603-R-RD_RED",
+        "description": "",
+        "supplierPart": "C9900010499",
+        "manufacturer": "",
+        "addIntoBom": true
+      },
+      {
+        "designator": "J1",
+        "partType": "Type-C 16",
+        "value": "USB-C-16P",
+        "footprint": "USB-C-SMD_TYPEC-C16P",
+        "description": "",
+        "supplierPart": "C9900111946",
+        "manufacturer": "",
+        "addIntoBom": true
+      },
+      {
+        "designator": "R9",
+        "partType": "RMC06035.1K1%N",
+        "value": "5.1k",
+        "footprint": "R0603",
+        "description": "电阻类型:厚膜电阻;阻值:5.1kΩ;精度:±1%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;",
+        "supplierPart": "C269716",
+        "manufacturer": "Tyohm(幸亚电阻)",
+        "addIntoBom": true
+      },
+      {
+        "designator": "R10",
+        "partType": "RMC06035.1K1%N",
+        "value": "5.1k",
+        "footprint": "R0603",
+        "description": "电阻类型:厚膜电阻;阻值:5.1kΩ;精度:±1%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;",
+        "supplierPart": "C269716",
+        "manufacturer": "Tyohm(幸亚电阻)",
+        "addIntoBom": true
+      },
+      {
+        "designator": "U3",
+        "partType": "TP4056",
+        "value": "TP4056",
+        "footprint": "ESOP-8_L4.9-W3.9-P1.27-LS6.0-BL-EP",
+        "description": "",
+        "supplierPart": "C9900002169",
+        "manufacturer": "",
+        "addIntoBom": true
+      },
+      {
+        "designator": "C5",
+        "partType": "CAP-SMD 4*5 10uF ±10% 16V",
+        "value": "10uF",
+        "footprint": "CAP-SMD_BD4.0-L4.3-W4.3-LS5.3-FD",
+        "description": "",
+        "supplierPart": "C9900020910",
+        "manufacturer": "",
+        "addIntoBom": true
+      },
+      {
+        "designator": "R11",
+        "partType": "CR0603FA1201G",
+        "value": "1.2k",
+        "footprint": "R0603",
+        "description": "电阻类型:厚膜电阻;阻值:1.2kΩ;精度:±1%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;",
+        "supplierPart": "C100735",
+        "manufacturer": "LIZ(丽智电子)",
+        "addIntoBom": true
+      },
+      {
+        "designator": "C6",
+        "partType": "CAP-SMD 4*5 10uF ±10% 16V",
+        "value": "10uF",
+        "footprint": "CAP-SMD_BD4.0-L4.3-W4.3-LS5.3-FD",
+        "description": "",
+        "supplierPart": "C9900020910",
+        "manufacturer": "",
+        "addIntoBom": true
+      },
+      {
+        "designator": "R12",
+        "partType": "1k",
+        "value": "1k",
+        "footprint": "R0603",
+        "description": "",
+        "supplierPart": "C9900012840",
+        "manufacturer": "",
+        "addIntoBom": true
+      },
+      {
+        "designator": "R13",
+        "partType": "1k",
+        "value": "1k",
+        "footprint": "R0603",
+        "description": "",
+        "supplierPart": "C9900012840",
+        "manufacturer": "",
+        "addIntoBom": true
+      },
+      {
+        "designator": "D2",
+        "partType": "HX_R_002(RED)",
+        "value": "RED",
+        "footprint": "LED0603-R-RD_RED",
+        "description": "",
+        "supplierPart": "C9900010499",
+        "manufacturer": "",
+        "addIntoBom": true
+      },
+      {
+        "designator": "D3",
+        "partType": "HX_R_002(RED)",
+        "value": "RED",
+        "footprint": "LED0603-R-RD_RED",
+        "description": "",
+        "supplierPart": "C9900010499",
+        "manufacturer": "",
+        "addIntoBom": true
+      },
+      {
+        "designator": "J2",
+        "partType": "PH2.0-2P",
+        "value": "PH2.0-2P",
+        "footprint": "CONN-TH_2P-P2.00_BOSSIE_BX-PH2.0-2PZZ",
+        "description": "",
+        "supplierPart": "C9900095162",
+        "manufacturer": "",
+        "addIntoBom": true
+      },
+      {
+        "designator": "U4",
+        "partType": "DW01",
+        "value": "DW01",
+        "footprint": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL",
+        "description": "工作电压:1.5V~10V;最大充电电流:-;电池类型:锂电池;电池节数:1;",
+        "supplierPart": "C359989",
+        "manufacturer": "Slkor(萨科微)",
+        "addIntoBom": true
+      },
+      {
+        "designator": "Q1",
+        "partType": "8205",
+        "value": "8205",
+        "footprint": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL",
+        "description": "",
+        "supplierPart": "C9900001832",
+        "manufacturer": "",
+        "addIntoBom": true
+      },
+      {
+        "designator": "R14",
+        "partType": "100k",
+        "value": "100R",
+        "footprint": "R0603",
+        "description": "",
+        "supplierPart": "C9900012835",
+        "manufacturer": "",
+        "addIntoBom": true
+      },
+      {
+        "designator": "C7",
+        "partType": "100nF/0603/50V",
+        "value": "100nF",
+        "footprint": "C0603",
+        "description": "",
+        "supplierPart": "C9900013340",
+        "manufacturer": "",
+        "addIntoBom": true
+      }
+    ],
+    "nets": [
+      {
+        "name": "VBAT",
+        "pinCount": 11,
+        "pins": [
+          "U1-4 TLC555QDRG4-RESET Passive",
+          "U1-8 TLC555QDRG4-VDD Passive",
+          "R1-1 MCR03ERTF3302-1 Passive",
+          "R7-1 MCR03ERTF3302-1 Passive",
+          "U2-4 TLC555QDRG4-RESET Passive",
+          "U2-8 TLC555QDRG4-VDD Passive",
+          "R4-1 MCR03ERTF3302-1 Passive",
+          "U3-5 TP4056-BAT Passive",
+          "C6-1 CAP-SMD 4*5 10uF ±10% 16V-1 Passive",
+          "J2-1 PH2.0-2P-1 Passive",
+          "R14-1 100k-1 Passive"
+        ]
+      },
+      {
+        "name": "N_OSC1",
+        "pinCount": 4,
+        "pins": [
+          "U1-2 TLC555QDRG4-TRIG Passive",
+          "U1-6 TLC555QDRG4-THRES Passive",
+          "R2-2 1M-2 Passive",
+          "C1-1 CA45-A-16V-1uF-M-1 Input"
+        ]
+      },
+      {
+        "name": "N_TRI",
+        "pinCount": 2,
+        "pins": [
+          "U1-3 TLC555QDRG4-OUT Passive",
+          "R3-1 MCR03ERTF3302-1 Passive"
+        ]
+      },
+      {
+        "name": "GND",
+        "pinCount": 23,
+        "pins": [
+          "U1-1 TLC555QDRG4-GND Passive",
+          "C1-2 CA45-A-16V-1uF-M-2 Input",
+          "C2-2 100nF/0603/50V-2 Passive",
+          "R8-2 CR0603-FX-2702ELF-2 Passive",
+          "C3-2 CAP-SMD 4*5 10uF ±10% 16V-2 Passive",
+          "U2-1 TLC555QDRG4-GND Passive",
+          "C4-2 100nF/0603/50V-2 Passive",
+          "D1-2 HX_R_002(RED)-C Input",
+          "J1-A1 Type-C 16-GND Passive",
+          "J1-A12 Type-C 16-GND Passive",
+          "J1-B1 Type-C 16-GND Passive",
+          "J1-B12 Type-C 16-GND Passive",
+          "J1-0 Type-C 16-SHELL Passive",
+          "R9-2 RMC06035.1K1%N-2 Passive",
+          "R10-2 RMC06035.1K1%N-2 Passive",
+          "U3-9 TP4056-EP Passive",
+          "U3-3 TP4056-GND Passive",
+          "U3-1 TP4056-TEMP Passive",
+          "C5-2 CAP-SMD 4*5 10uF ±10% 16V-2 Passive",
+          "R11-2 CR0603FA1201G-2 Input",
+          "C6-2 CAP-SMD 4*5 10uF ±10% 16V-2 Passive",
+          "U4-2 DW01-CSI Passive",
+          "Q1-1 8205-S1 Passive"
+        ]
+      },
+      {
+        "name": "N_CONT1",
+        "pinCount": 2,
+        "pins": [
+          "U1-5 TLC555QDRG4-CONT Passive",
+          "C2-1 100nF/0603/50V-1 Passive"
+        ]
+      },
+      {
+        "name": "N_DIS1",
+        "pinCount": 3,
+        "pins": [
+          "U1-7 TLC555QDRG4-DISCH Passive",
+          "R1-2 MCR03ERTF3302-2 Passive",
+          "R2-1 1M-1 Passive"
+        ]
+      },
+      {
+        "name": "N_CV",
+        "pinCount": 5,
+        "pins": [
+          "R3-2 MCR03ERTF3302-2 Passive",
+          "R7-2 MCR03ERTF3302-2 Passive",
+          "R8-1 CR0603-FX-2702ELF-1 Passive",
+          "C3-1 CAP-SMD 4*5 10uF ±10% 16V-1 Passive",
+          "U2-5 TLC555QDRG4-CONT Passive"
+        ]
+      },
+      {
+        "name": "N_OSC2",
+        "pinCount": 4,
+        "pins": [
+          "U2-2 TLC555QDRG4-TRIG Passive",
+          "U2-6 TLC555QDRG4-THRES Passive",
+          "R5-2 MCR03ERTF3302-2 Passive",
+          "C4-1 100nF/0603/50V-1 Passive"
+        ]
+      },
+      {
+        "name": "N_PWM",
+        "pinCount": 2,
+        "pins": [
+          "U2-3 TLC555QDRG4-OUT Passive",
+          "R6-1 SCR0603J220R-1 Passive"
+        ]
+      },
+      {
+        "name": "N_DIS2",
+        "pinCount": 3,
+        "pins": [
+          "U2-7 TLC555QDRG4-DISCH Passive",
+          "R4-2 MCR03ERTF3302-2 Passive",
+          "R5-1 MCR03ERTF3302-1 Passive"
+        ]
+      },
+      {
+        "name": "N_LED1A",
+        "pinCount": 2,
+        "pins": [
+          "R6-2 SCR0603J220R-2 Passive",
+          "D1-1 HX_R_002(RED)-A Input"
+        ]
+      },
+      {
+        "name": "VBUS",
+        "pinCount": 9,
+        "pins": [
+          "J1-A4 Type-C 16-VBUS Passive",
+          "J1-A9 Type-C 16-VBUS Passive",
+          "J1-B4 Type-C 16-VBUS Passive",
+          "J1-B9 Type-C 16-VBUS Passive",
+          "U3-8 TP4056-CE Passive",
+          "U3-4 TP4056-VCC Passive",
+          "C5-1 CAP-SMD 4*5 10uF ±10% 16V-1 Passive",
+          "R12-1 1k-1 Passive",
+          "R13-1 1k-1 Passive"
+        ]
+      },
+      {
+        "name": "N_CC1",
+        "pinCount": 2,
+        "pins": [
+          "J1-A5 Type-C 16-CC1 Passive",
+          "R9-1 RMC06035.1K1%N-1 Passive"
+        ]
+      },
+      {
+        "name": "N_CC2",
+        "pinCount": 2,
+        "pins": [
+          "J1-B5 Type-C 16-CC2 Passive",
+          "R10-1 RMC06035.1K1%N-1 Passive"
+        ]
+      },
+      {
+        "name": "N_CHRG",
+        "pinCount": 2,
+        "pins": [
+          "U3-7 TP4056-CHRG Passive",
+          "D2-2 HX_R_002(RED)-C Input"
+        ]
+      },
+      {
+        "name": "N_STDBY",
+        "pinCount": 2,
+        "pins": [
+          "U3-6 TP4056-STDBY Passive",
+          "D3-2 HX_R_002(RED)-C Input"
+        ]
+      },
+      {
+        "name": "N_PROG",
+        "pinCount": 2,
+        "pins": [
+          "U3-2 TP4056-PROG Passive",
+          "R11-1 CR0603FA1201G-1 Input"
+        ]
+      },
+      {
+        "name": "N_LED2A",
+        "pinCount": 2,
+        "pins": [
+          "R12-2 1k-2 Passive",
+          "D2-1 HX_R_002(RED)-A Input"
+        ]
+      },
+      {
+        "name": "N_LED3A",
+        "pinCount": 2,
+        "pins": [
+          "R13-2 1k-2 Passive",
+          "D3-1 HX_R_002(RED)-A Input"
+        ]
+      },
+      {
+        "name": "CELLN",
+        "pinCount": 5,
+        "pins": [
+          "J2-2 PH2.0-2P-2 Passive",
+          "U4-4 DW01-TD Passive",
+          "U4-6 DW01-VSS Passive",
+          "Q1-3 8205-S2 Passive",
+          "C7-2 100nF/0603/50V-2 Passive"
+        ]
+      },
+      {
+        "name": "N_OD",
+        "pinCount": 2,
+        "pins": [
+          "U4-1 DW01-OD Passive",
+          "Q1-6 8205-G1 Passive"
+        ]
+      },
+      {
+        "name": "N_OC",
+        "pinCount": 2,
+        "pins": [
+          "U4-3 DW01-OC Passive",
+          "Q1-4 8205-G2 Passive"
+        ]
+      },
+      {
+        "name": "N_DWVDD",
+        "pinCount": 3,
+        "pins": [
+          "U4-5 DW01-VDD Passive",
+          "R14-2 100k-2 Passive",
+          "C7-1 100nF/0603/50V-1 Passive"
+        ]
+      },
+      {
+        "name": "N_DRAIN",
+        "pinCount": 2,
+        "pins": [
+          "Q1-2 8205-D Passive",
+          "Q1-5 8205-D Passive"
+        ]
+      }
+    ],
+    "netCount": 24,
+    "pinCount": 98
+  },
+  "pcb": {
+    "name": "PCB1",
+    "board": {
+      "width": 1575,
+      "height": 1181,
+      "minX": 0,
+      "minY": 0,
+      "maxX": 1575,
+      "maxY": 1181,
+      "units": "mil"
+    },
+    "components": [
+      {
+        "designator": "U1",
+        "footprint": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "x": 785.4,
+        "y": 579.9,
+        "rotation": 90,
+        "padCount": 8,
+        "addIntoBom": true,
+        "supplierPart": "C7707",
+        "value": "TLC555"
+      },
+      {
+        "designator": "C2",
+        "footprint": "C0603",
+        "x": 560.5,
+        "y": 588.5,
+        "rotation": 0,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C9900013340",
+        "value": "100nF"
+      },
+      {
+        "designator": "R2",
+        "footprint": "R0603",
+        "x": 962.4,
+        "y": 796.4,
+        "rotation": 90,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C9900012832",
+        "value": "1M"
+      },
+      {
+        "designator": "C1",
+        "footprint": "CAP-SMD_L3.2-W1.6-RD",
+        "x": 988.3,
+        "y": 582,
+        "rotation": 270,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C7442628",
+        "value": "1uF"
+      },
+      {
+        "designator": "R1",
+        "footprint": "R0603",
+        "x": 729.3,
+        "y": 796.4,
+        "rotation": 90,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C224702",
+        "value": "33k"
+      },
+      {
+        "designator": "R14",
+        "footprint": "R0603",
+        "x": 1101,
+        "y": 46.8,
+        "rotation": 180,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C9900012835",
+        "value": "100R"
+      },
+      {
+        "designator": "J1",
+        "footprint": "USB-C-SMD_TYPEC-C16P",
+        "x": 1094.2,
+        "y": 158.5,
+        "rotation": 0,
+        "padCount": 18,
+        "addIntoBom": true,
+        "supplierPart": "C9900111946",
+        "value": "USB-C-16P"
+      },
+      {
+        "designator": "U3",
+        "footprint": "ESOP-8_L4.9-W3.9-P1.27-LS6.0-BL-EP",
+        "x": 158.7,
+        "y": 648.3,
+        "rotation": 270,
+        "padCount": 9,
+        "addIntoBom": true,
+        "supplierPart": "C9900002169",
+        "value": "TP4056"
+      },
+      {
+        "designator": "C5",
+        "footprint": "CAP-SMD_BD4.0-L4.3-W4.3-LS5.3-FD",
+        "x": 308,
+        "y": 231.6,
+        "rotation": 180,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C9900020910",
+        "value": "10uF"
+      },
+      {
+        "designator": "R11",
+        "footprint": "R0603",
+        "x": 131.4,
+        "y": 345.2,
+        "rotation": 270,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C100735",
+        "value": "1.2k"
+      },
+      {
+        "designator": "D2",
+        "footprint": "LED0603-R-RD_RED",
+        "x": 798.1,
+        "y": 68,
+        "rotation": 180,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C9900010499",
+        "value": "RED"
+      },
+      {
+        "designator": "D3",
+        "footprint": "LED0603-R-RD_RED",
+        "x": 798.1,
+        "y": 165.6,
+        "rotation": 0,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C9900010499",
+        "value": "RED"
+      },
+      {
+        "designator": "U4",
+        "footprint": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL",
+        "x": 1102.5,
+        "y": 761,
+        "rotation": 270,
+        "padCount": 6,
+        "addIntoBom": true,
+        "supplierPart": "C359989",
+        "value": "DW01"
+      },
+      {
+        "designator": "J2",
+        "footprint": "CONN-TH_2P-P2.00_BOSSIE_BX-PH2.0-2PZZ",
+        "x": 578.8,
+        "y": 137,
+        "rotation": 0,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C9900095162",
+        "value": "PH2.0-2P"
+      },
+      {
+        "designator": "C3",
+        "footprint": "CAP-SMD_BD4.0-L4.3-W4.3-LS5.3-FD",
+        "x": 308,
+        "y": 432.6,
+        "rotation": 180,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C9900020910",
+        "value": "10uF"
+      },
+      {
+        "designator": "C6",
+        "footprint": "CAP-SMD_BD4.0-L4.3-W4.3-LS5.3-FD",
+        "x": 1143.9,
+        "y": 549.8,
+        "rotation": 270,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C9900020910",
+        "value": "10uF"
+      },
+      {
+        "designator": "C7",
+        "footprint": "C0603",
+        "x": 560.5,
+        "y": 417.3,
+        "rotation": 0,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C9900013340",
+        "value": "100nF"
+      },
+      {
+        "designator": "R3",
+        "footprint": "R0603",
+        "x": 1249.2,
+        "y": 1105.7,
+        "rotation": 90,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C224702",
+        "value": "33k"
+      },
+      {
+        "designator": "R7",
+        "footprint": "R0603",
+        "x": 1093.8,
+        "y": 1105.7,
+        "rotation": 90,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C224702",
+        "value": "33k"
+      },
+      {
+        "designator": "R8",
+        "footprint": "R0603",
+        "x": 1171.5,
+        "y": 1105.7,
+        "rotation": 90,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C2076656",
+        "value": "27k"
+      },
+      {
+        "designator": "R10",
+        "footprint": "R0603",
+        "x": 884.7,
+        "y": 796.4,
+        "rotation": 90,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C269716",
+        "value": "5.1k"
+      },
+      {
+        "designator": "R12",
+        "footprint": "R0603",
+        "x": 807,
+        "y": 796.4,
+        "rotation": 90,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C9900012840",
+        "value": "1k"
+      },
+      {
+        "designator": "R13",
+        "footprint": "R0603",
+        "x": 573.9,
+        "y": 796.4,
+        "rotation": 90,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C9900012840",
+        "value": "1k"
+      },
+      {
+        "designator": "D1",
+        "footprint": "LED0603-R-RD_RED",
+        "x": 553.4,
+        "y": 680.2,
+        "rotation": 0,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C9900010499",
+        "value": "RED"
+      },
+      {
+        "designator": "Q1",
+        "footprint": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL",
+        "x": 781.5,
+        "y": 290.7,
+        "rotation": 180,
+        "padCount": 6,
+        "addIntoBom": true,
+        "supplierPart": "C9900001832",
+        "value": "8205"
+      },
+      {
+        "designator": "U2",
+        "footprint": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "x": 821.8,
+        "y": 1031.9,
+        "rotation": 90,
+        "padCount": 8,
+        "addIntoBom": true,
+        "supplierPart": "C7707",
+        "value": "TLC555"
+      },
+      {
+        "designator": "R5",
+        "footprint": "R0603",
+        "x": 1326.9,
+        "y": 1105.7,
+        "rotation": 90,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C224702",
+        "value": "33k"
+      },
+      {
+        "designator": "R6",
+        "footprint": "R0603",
+        "x": 1052.3,
+        "y": 999.4,
+        "rotation": 0,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C3017752",
+        "value": "220R"
+      },
+      {
+        "designator": "C4",
+        "footprint": "C0603",
+        "x": 560.5,
+        "y": 502.9,
+        "rotation": 0,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C9900013340",
+        "value": "100nF"
+      },
+      {
+        "designator": "R4",
+        "footprint": "R0603",
+        "x": 1016.1,
+        "y": 1105.7,
+        "rotation": 90,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C224702",
+        "value": "33k"
+      },
+      {
+        "designator": "R9",
+        "footprint": "R0603",
+        "x": 651.6,
+        "y": 796.4,
+        "rotation": 90,
+        "padCount": 2,
+        "addIntoBom": true,
+        "supplierPart": "C269716",
+        "value": "5.1k"
+      }
+    ],
+    "componentCount": 31,
+    "tracks": {
+      "count": 404,
+      "byLayer": {
+        "1": 304,
+        "2": 100
+      },
+      "widthsMil": [
+        {
+          "mil": 10,
+          "count": 404
+        }
+      ]
+    },
+    "vias": {
+      "count": 48,
+      "diameters": [
+        24
+      ],
+      "holes": [
+        12
+      ]
+    },
+    "ratlines": 0,
+    "nets": [
+      {
+        "name": "N_CHRG",
+        "segments": 14,
+        "vias": 2,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 9,
+          "2": 5
+        }
+      },
+      {
+        "name": "CELLN",
+        "segments": 26,
+        "vias": 1,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 20,
+          "2": 6
+        }
+      },
+      {
+        "name": "N_CV",
+        "segments": 28,
+        "vias": 5,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 15,
+          "2": 13
+        }
+      },
+      {
+        "name": "N_PWM",
+        "segments": 2,
+        "vias": 0,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 2
+        }
+      },
+      {
+        "name": "N_OSC2",
+        "segments": 16,
+        "vias": 2,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 14,
+          "2": 2
+        }
+      },
+      {
+        "name": "N_DIS2",
+        "segments": 12,
+        "vias": 0,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 12
+        }
+      },
+      {
+        "name": "N_OSC1",
+        "segments": 10,
+        "vias": 0,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 10
+        }
+      },
+      {
+        "name": "N_CONT1",
+        "segments": 6,
+        "vias": 0,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 6
+        }
+      },
+      {
+        "name": "VBAT",
+        "segments": 46,
+        "vias": 4,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 40,
+          "2": 6
+        }
+      },
+      {
+        "name": "VBUS",
+        "segments": 38,
+        "vias": 3,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 32,
+          "2": 6
+        }
+      },
+      {
+        "name": "N_DIS1",
+        "segments": 11,
+        "vias": 3,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 7,
+          "2": 4
+        }
+      },
+      {
+        "name": "N_DRAIN",
+        "segments": 1,
+        "vias": 0,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 1
+        }
+      },
+      {
+        "name": "N_OC",
+        "segments": 14,
+        "vias": 2,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 6,
+          "2": 8
+        }
+      },
+      {
+        "name": "N_LED2A",
+        "segments": 10,
+        "vias": 2,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 6,
+          "2": 4
+        }
+      },
+      {
+        "name": "GND",
+        "segments": 83,
+        "vias": 4,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 70,
+          "2": 13
+        }
+      },
+      {
+        "name": "N_PROG",
+        "segments": 7,
+        "vias": 2,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 5,
+          "2": 2
+        }
+      },
+      {
+        "name": "N_TRI",
+        "segments": 8,
+        "vias": 2,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 6,
+          "2": 2
+        }
+      },
+      {
+        "name": "N_CC1",
+        "segments": 9,
+        "vias": 4,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 5,
+          "2": 4
+        }
+      },
+      {
+        "name": "N_LED1A",
+        "segments": 13,
+        "vias": 2,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 3,
+          "2": 10
+        }
+      },
+      {
+        "name": "N_LED3A",
+        "segments": 10,
+        "vias": 2,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 6,
+          "2": 4
+        }
+      },
+      {
+        "name": "N_STDBY",
+        "segments": 5,
+        "vias": 2,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 3,
+          "2": 2
+        }
+      },
+      {
+        "name": "N_OD",
+        "segments": 11,
+        "vias": 0,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 11
+        }
+      },
+      {
+        "name": "N_DWVDD",
+        "segments": 12,
+        "vias": 2,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 9,
+          "2": 3
+        }
+      },
+      {
+        "name": "N_CC2",
+        "segments": 12,
+        "vias": 4,
+        "minWidth": 10,
+        "maxWidth": 10,
+        "layers": {
+          "1": 6,
+          "2": 6
+        }
+      }
+    ]
+  },
+  "drc": {
+    "schematic": {
+      "total": 1,
+      "byRule": {
+        "ATTRMATCHCODE": 1
+      },
+      "items": [
+        {
+          "type": "warn",
+          "rule": "ATTRMATCHCODE",
+          "primitives": [
+            {
+              "primitiveId": "037ea11fe49d5e2e",
+              "sheet": "79291269773b80b9",
+              "name": "R1($1I3)"
+            },
+            {
+              "primitiveId": "7ee6342b89cfdef8",
+              "sheet": "79291269773b80b9",
+              "name": "R3($1I7)"
+            },
+            {
+              "primitiveId": "8f30cd7fba52f2b6",
+              "sheet": "79291269773b80b9",
+              "name": "R7($1I8)"
+            },
+            {
+              "primitiveId": "6cc2c41299729998",
+              "sheet": "79291269773b80b9",
+              "name": "R8($1I9)"
+            },
+            {
+              "primitiveId": "f432e916795928ca",
+              "sheet": "79291269773b80b9",
+              "name": "R4($1I12)"
+            },
+            {
+              "primitiveId": "f47df7c6f5faeb8e",
+              "sheet": "79291269773b80b9",
+              "name": "R5($1I13)"
+            },
+            {
+              "primitiveId": "73e10c9223d6e03f",
+              "sheet": "79291269773b80b9",
+              "name": "R6($1I15)"
+            },
+            {
+              "primitiveId": "0f7be54f6e8f8645",
+              "sheet": "79291269773b80b9",
+              "name": "R9($1I18)"
+            },
+            {
+              "primitiveId": "2ba1cd2d77f1c140",
+              "sheet": "79291269773b80b9",
+              "name": "R10($1I19)"
+            },
+            {
+              "primitiveId": "7c582a9aaccdfae2",
+              "sheet": "79291269773b80b9",
+              "name": "R11($1I22)"
+            }
+          ]
+        }
+      ]
+    },
+    "pcb": {
+      "state": "failed",
+      "totalCount": 1,
+      "violations": [
+        {
+          "rule": "Import Changes",
+          "errorType": "Netlist Error",
+          "explanation": "PCB and schematic netlist does not match. You can click on the rule name \"Import Changes\" to view the difference.",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "obj1": ""
+        }
+      ]
+    }
+  }
+}

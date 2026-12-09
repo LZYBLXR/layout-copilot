@@ -132,7 +132,7 @@
 ## 7. 里程碑（4 周）
 
 ### 第 1 周 12-05 ~ 12-11：骨架与读数层
-- D1（12-05）：仓库骨架、零依赖 MCP stdio 跑通、`design_summary`/`get_netlist`/`get_drc` 三工具、555 板出 `design.json` + 首份 report.md（哪怕只有 DRC 摘要）。
+- D1（12-05 → 实际 12-09 完成）：仓库骨架、零依赖 MCP stdio 跑通、`design_summary`/`get_netlist`/`get_drc` 三工具、555 板出 `design.json` + 首份 report.md。✅ 2026-12-09
 - D2：`get_ratlines`/`get_bom`/`export_fab`，几何读数（器件/走线/焊盘/过孔），单测（用录制好的 CLI 输出做 fixture，不依赖客户端）。
 - D3：规则引擎内核（YAML 加载、上下文 ctx、结果 schema、严重度、退出码）+ 2 条规则（DFM-01、THM-01——最容易验证）。
 - D4：PWR-01（IPC-2221 载流计算）、PWR-04。

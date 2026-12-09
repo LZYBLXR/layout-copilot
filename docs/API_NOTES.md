@@ -1,0 +1,51 @@
+# API 实测笔记（嘉立创EDA专业版 4.1.117）
+
+> 只记录**实测过**的行为。每条后面标了验证方式，便于回归时复现。
+
+## 1. 客户端与 CLI
+
+- `lceda-pro.exe` 安装后自带 CLI：`lceda-pro.exe cli session list` / `cli invoke --file ... --session <id>` / `cli open --path ...`。
+- 当前环境：`E:\单片机\嘉立创\lceda-pro\lceda-pro.exe`（4.1.117.3627a1cf，build `v45.4.1-jlc-SW-win-x64.0`）。
+- 无参 `lceda-pro.exe` 启动 GUI 并顺带拉起宿主；**`open --headless true` 只开无头会话，不弹窗**。
+- `cli invoke` 必须带 `--session`；`session list` 给 JSON（`sessionId`/`status`/`path`）。
+- 脚本内参数通过 `--args <json>` 传入，编辑器侧以 `__CLI__.args` 暴露（实测）。
+
+## 2. 文档与活动文档（成败关键）
+
+- `dmt_EditorControl.openDocument(uuid)` → tab；`waitForDocumentReady(tab)`；**`activateDocument(tab)` 后才能读数据**，且要等约 1–2 s。
+- 不做 `activateDocument` 时：PCB 原语读到空数组；原理图 DRC 报
+  `Error: SCH_DrcUtil: doctype(3) not support check sch drc`（`doctype(3)` 就是 PCB 文档）——**DRC 只对当前活动文档所属类型生效**。
+- `sch_SourcePrimitiveComponent.get()` 返回 `{ok, value}`；而 `pcb_PrimitiveLine/Via/Polyline/Component.getAll()`
+  **直接返回裸数组**，不要按 `{ok}` 解析。
+
+## 3. 工程结构与 id
+
+- `dmt_Project.getCurrentProjectInfo()` → `{uuid, name, friendlyName, description, data, libraryUuid}`；
+  `data[]` 内 `itemType` 为 `Board` / `Schematic` / `PCB` / `Panel`。
+- 原理图页在 `data[].schematic.page[]`（键名是 **page**，不是 pages），每页 `{uuid, name}`；本次工程为 `P3`/`79291269773b80b9`。
+- `dmt_Project.waitForReady(undefined, 60000)` 在读数前调用，避免文档未就绪。
+
+## 4. 网表
+
+- `sch_Netlist.getNetlist('Protel2')` 返回**文本**，两段：`[...]` 器件块（`DESIGNATOR` / `FOOTPRINT` / `PARTTYPE` / `DESCRIPTION` / `Value` / `Supplier Part` / `Manufacturer` / `Add into BOM` 交替行）与 `(...)` 网络块（首行网名，随后 `U1-8,` 形式的引脚）。
+- 本次 555 板：31 器件 / 24 网络 / 98 引脚，与 PCB 侧网络名集合完全一致。
+
+## 5. PCB 原语字段
+
+- 走线：`{net, layer, startX, startY, endX, endY, lineWidth, primitiveId}`，`lineWidth` 单位 **mil**（该板 404 段全为 10 mil）。
+- 过孔：`{net, x, y, holeDiameter, diameter, viaType}`（该板 48 个）。
+- 板框：`layer === 11` 的 Polyline；`polygon.polygon` 是 `[0,0,"L",0,1181,1575,1181,1575,0,0,0]` 这种「坐标与 L 指令混排」的数组，解析时按 `typeof === 'string'` 跳过命令字。1575×1181 mil = 40.0×30.0 mm。
+- `pcb_Drc.checkDetailed()` → `{state, totalCount, violations[]}`；`sch_Drc.check(true, false, true)` → 违规数组。
+
+## 6. 已知误报
+
+- PCB 侧 `ruleName: "Import Changes" / errorType: "Netlist Error"`（"PCB and schematic netlist does not match"）
+  在两侧网络名集合一致时仍会出现，属于**导入时间戳过期**的提示。`get_drc` 会比对两侧网络集合后再判定，
+  避免把这类提示当电气缺陷报给用户。
+
+## 7. 运行环境（本机）
+
+- PATH 中没有 `node`/`npm`/`python`；node 由 DSH 提供：
+  `C:\Users\Lenovo\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe`。
+- Windows PowerShell 5.1 会把**无 BOM 的 UTF-8** 当 ANSI 读，脚本里出现中文注释会导致解析错误；
+  `.ps1` 要么存成 UTF-8 with BOM，要么保持纯 ASCII。
