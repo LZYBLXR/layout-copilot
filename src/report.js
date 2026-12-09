@@ -19,7 +19,7 @@ function table(headers, rows) {
   return out.join('\n');
 }
 
-function build(design, { source = '' } = {}) {
+function build(design, { source = '', review = null } = {}) {
   const p = design.project;
   const s = design.schematic || {};
   const pcb = design.pcb || {};
@@ -104,10 +104,43 @@ function build(design, { source = '' } = {}) {
     L.push('');
   }
 
-  L.push('## 六、检查项');
+  L.push('## 六、检查项（12 条工程规则）');
   L.push('');
-  L.push('规则引擎在 W2 接入（电源 / 信号 / EMC / DFM / 工艺 共 12 条，见 `PLAN.md`），本节将列出每条规则的判定、证据与建议。');
-  L.push('');
+  if (!review) {
+    L.push('本次未跑规则引擎（`lpc review` 会补上这一节）。');
+    L.push('');
+  } else {
+    const r = review;
+    L.push(`${r.ruleCount} 条规则：error ${r.counts.error}，warn ${r.counts.warn}，info ${r.counts.info}。`);
+    L.push('');
+    L.push(table(['规则', '标题', '结论', '读数'], (r.results || []).map((x) => [
+      x.id, x.title,
+      x.status === 'skip' ? '无法判定' : x.status === 'pass' ? '通过' : x.status === 'error' ? '不合规' : '注意',
+      x.skipped ? '—' : `${x.checked} 项${x.note ? `；${x.note}` : ''}`,
+    ])));
+    L.push('');
+    if ((r.findings || []).length) {
+      L.push('### 问题明细');
+      L.push('');
+      for (const f of r.findings) {
+        L.push(`**${f.level.toUpperCase()} · ${f.rule} ${f.title}**`);
+        L.push('');
+        L.push(`- 事实：${f.detail}`);
+        if (f.suggestion) L.push(`- 建议：${f.suggestion}`);
+        L.push('');
+      }
+    } else {
+      L.push('没有触发任何规则的告警项。');
+      L.push('');
+    }
+    const skipped = (r.results || []).filter((x) => x.skipped);
+    if (skipped.length) {
+      L.push('### 未能判定的规则（如实列出）');
+      L.push('');
+      for (const s of skipped) L.push(`- **${s.id} ${s.title}**：${s.skipped}`);
+      L.push('');
+    }
+  }
 
   return L.join('\n');
 }

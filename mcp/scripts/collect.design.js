@@ -160,6 +160,7 @@ if (has('pcb')) {
   const lines = asArr(await eda.pcb_PrimitiveLine.getAll());
   const vias = asArr(await eda.pcb_PrimitiveVia.getAll());
   const polys = asArr(await eda.pcb_PrimitivePolyline.getAll());
+  const rawPads = asArr(await eda.pcb_PrimitivePad.getAll());
 
   // board outline: the polyline on the outline layer (11) or the one with no net
   let outline = null;
@@ -235,6 +236,46 @@ if (has('pcb')) {
       holes: Array.from(new Set(vias.map((v) => round(v.holeDiameter, 1)))).sort((a, b) => a - b),
     },
     ratlines,
+    datasets: {
+      tracks: lines.map((l) => ({
+        net: l.net || '',
+        layer: l.layer,
+        width: round(l.lineWidth, 2),
+        x1: round(l.startX, 1), y1: round(l.startY, 1),
+        x2: round(l.endX, 1), y2: round(l.endY, 1),
+        primitiveId: l.primitiveId,
+      })),
+      vias: vias.map((v) => ({
+        net: v.net || '',
+        x: round(v.x, 1), y: round(v.y, 1),
+        hole: round(v.holeDiameter, 2),
+        diameter: round(v.diameter, 2),
+        viaType: v.viaType,
+        primitiveId: v.primitiveId,
+      })),
+      pads: rawPads.map((p) => {
+        const shape = Array.isArray(p.pad) ? p.pad : [];
+        const w = Number(shape[1]) || 0;
+        const h = Number(shape[2]) || 0;
+        // pad primitives carry no designator: the owner is the component whose primitiveId prefixes the pad's
+        let owner = '';
+        for (const c of comps) {
+          if (c.primitiveId && String(p.primitiveId || '').startsWith(String(c.primitiveId)) && String(c.primitiveId).length >= String(owner).length) {
+            owner = c.designator || '';
+          }
+        }
+        return {
+          designator: owner,
+          padNumber: p.padNumber,
+          net: p.net || '',
+          layer: p.layer,
+          x: round(p.x, 1),
+          y: round(p.y, 1),
+          width: round(w, 1),
+          height: round(h, 1),
+        };
+      }),      silkscreenAvailable: false,
+    },
     nets: Array.from(byNet.values()).map((e) => ({
       name: e.name,
       segments: e.segments,

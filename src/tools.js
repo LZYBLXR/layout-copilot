@@ -7,6 +7,7 @@
  */
 
 const eda = require('./eda');
+const rules = require('./rules');
 
 /* ---------- helpers ---------- */
 
@@ -119,6 +120,23 @@ async function getDrc(ctx) {
   return { design: payload, text: JSON.stringify(payload) };
 }
 
+async function reviewDesign(ctx, args) {
+  const d = collect(ctx, ['schematic', 'pcb', 'drc']);
+  const only = args && Array.isArray(args.rules) && args.rules.length ? args.rules : null;
+  const result = rules.runAll(d, { only });
+  const payload = {
+    project: d.project,
+    review: {
+      ranAt: result.ranAt,
+      ruleCount: result.ruleCount,
+      counts: result.counts,
+      results: result.results,
+    },
+    findings: result.findings,
+  };
+  return { design: payload, text: JSON.stringify(payload) };
+}
+
 /* ---------- catalogue ---------- */
 
 const TOOLS = [
@@ -146,6 +164,22 @@ const TOOLS = [
       additionalProperties: false,
     },
     handler: getNetlist,
+  },
+  {
+    name: 'review_design',
+    mode: 'read',
+    description:
+      '跑 12 条工程规则（载流宽度、电源过孔、去耦距离、回流路径、线宽突变、过孔工艺、焊盘/走线间距、板边距离、' +
+      '单引脚网络、ESD 保护、丝印压差）并返回带证据与建议的问题清单，按 error → warn → info 排序。' +
+      '可选 rules 限定只跑某几条（如 ["R01","R04"]）。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        rules: { type: 'array', items: { type: 'string' }, description: '只跑这些规则 id（默认全部）' },
+      },
+      additionalProperties: false,
+    },
+    handler: reviewDesign,
   },
   {
     name: 'get_drc',

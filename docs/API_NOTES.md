@@ -56,3 +56,12 @@
   拿真实 IP（`--map github.com=<ip>`）后转发；`tools/push.ps1` 直连失败会自动起中继、推完再关掉。
 - Node 的 `dgram` 用公共 DNS 的 UDP 查询在本机无响应，DoH（1.1.1.1:443）也被拒，所以中继的
   解析走 PowerShell 侧解析 + `--map` 传入，不在 Node 里解析。
+## 9. 规则引擎用到的读数口径（W2 实测）
+
+- **焊盘原语**：`pcb_PrimitivePad.getAll()` 返回 105 个焊盘，字段含 `x/y/layer/net/padNumber/pad:["OVAL",w,h]`，
+  但**没有 designator**；归属靠 `pad.primitiveId` 以器件 `primitiveId` 为前缀匹配（如 `596d3a9dc24fca3d` + `e23`）。
+- **器件原语**：`pcb_PrimitiveComponent.getAll()` 的 `pads[]` 只有 `primitiveId/net/padNumber`，**不含坐标**，
+  所以间距类规则必须用 `pcb_PrimitivePad` 的坐标，不能用器件内嵌的 pads。
+- **丝印**：`pcb_PrimitiveString.getAll()` 在 4.1.117 上恒为 0 条（丝印未作为原语暴露），R12 因此标 skip。
+- **`round()` 返回 null**：collector 里 `round(undefined)` 会变成 `null`，`null - 0 === 0`，
+  于是坐标缺失会被误判成"贴板边"。凡是用坐标的规则必须先过滤 `Number.isFinite`。

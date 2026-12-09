@@ -15,6 +15,7 @@ const path = require('path');
 const eda = require('../src/eda');
 const server = require('../src/server');
 const report = require('../src/report');
+const rules = require('../src/rules');
 
 function parseArgs(argv) {
   const out = { _: [] };
@@ -63,16 +64,17 @@ async function cmdSnapshot(opts) {
   const project = needProject(opts);
   const session = opts.session || eda.ensureSession(project).sessionId;
   const design = eda.invokeScript(session, 'collect.design.js', { include: ['schematic', 'pcb', 'drc'] }, 300000);
+  const review = rules.runAll(design);
+  const merged = { ...design, review };
   const outDir = path.resolve(opts.out || path.join(process.cwd(), 'out'));
   fs.mkdirSync(outDir, { recursive: true });
   const designPath = path.join(outDir, 'design.json');
   const reportPath = path.join(outDir, 'report.md');
-  fs.writeFileSync(designPath, JSON.stringify(design, null, 2) + '\n', 'utf8');
-  fs.writeFileSync(reportPath, report.build(design, { source: project }) + '\n', 'utf8');
+  fs.writeFileSync(designPath, JSON.stringify(merged, null, 2) + '\n', 'utf8');
+  fs.writeFileSync(reportPath, report.build(merged, { source: project, review }) + '\n', 'utf8');
   console.log(`已写入：${designPath}`);
   console.log(`已写入：${reportPath}`);
-  console.log(`会话 ${session}；器件 ${(design.schematic.components || []).length}，网络 ${design.schematic.netCount}，` +
-    `走线 ${design.pcb ? design.pcb.tracks.count : '—'}，DRC 原理图 ${design.drc.schematic.total} / PCB ${design.drc.pcb.state}`);
+  console.log(`会话 ${session}；规则 ${review.ruleCount} 条 → error ${review.counts.error} / warn ${review.counts.warn} / info ${review.counts.info}`);
 }
 
 function cmdServe(opts) {
