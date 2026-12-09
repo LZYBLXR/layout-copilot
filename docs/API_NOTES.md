@@ -49,3 +49,10 @@
   `C:\Users\Lenovo\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe`。
 - Windows PowerShell 5.1 会把**无 BOM 的 UTF-8** 当 ANSI 读，脚本里出现中文注释会导致解析错误；
   `.ps1` 要么存成 UTF-8 with BOM，要么保持纯 ASCII。
+## 8. 网络环境（本机）
+
+- 系统 DNS 把 `github.com` 解析到 `127.0.0.1`（`api.github.com` 正常），因此 `git push` 直连失败。
+  解决办法：`tools/gh-relay.js` 起一个本地 CONNECT 隧道，用 `Resolve-DnsName -Server 223.5.5.5`
+  拿真实 IP（`--map github.com=<ip>`）后转发；`tools/push.ps1` 直连失败会自动起中继、推完再关掉。
+- Node 的 `dgram` 用公共 DNS 的 UDP 查询在本机无响应，DoH（1.1.1.1:443）也被拒，所以中继的
+  解析走 PowerShell 侧解析 + `--map` 传入，不在 Node 里解析。

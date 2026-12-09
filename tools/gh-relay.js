@@ -11,6 +11,8 @@
 
 const net = require('net');
 const https = require('https');
+const dgram = require('dgram');
+const os = require('os');
 
 const args = process.argv.slice(2);
 const getArg = (name, dflt) => {
@@ -26,35 +28,97 @@ for (const pair of String(getArg('map', '')).split(',').filter(Boolean)) {
 
 const dnsCache = new Map();
 
+/** Minimal DNS A query over UDP — used because the system resolver on this machine is poisoned. */
+function udpQueryA(host, server, timeoutMs = 3000) {
+  return new Promise((resolve) => {
+    const id = (Math.random() * 0xffff) | 0;
+    const labels = host.split('.').filter(Boolean);
+    const parts = [Buffer.from([id >> 8, id & 0xff, 0x01, 0x00, 0, 1, 0, 0, 0, 0, 0, 0])];
+    for (const l of labels) parts.push(Buffer.from([l.length]), Buffer.from(l, 'ascii'));
+    parts.push(Buffer.from([0, 0, 1, 0, 1]));
+    const packet = Buffer.concat(parts);
+    const sock = dgram.createSocket('udp4');
+    let done = false;
+    const finish = (ip) => {
+      if (done) return;
+      done = true;
+      try { sock.close(); } catch { /* ignore */ }
+      resolve(ip);
+    };
+    sock.on('message', (msg) => {
+      try {
+        let p = 12 + qNameLen(msg, 12); // skip question section
+        const ancount = msg.readUInt16BE(6);
+        for (let i = 0; i < ancount; i++) {
+          if ((msg[p] & 0xc0) === 0xc0) p += 2;
+          else {
+            while (p < msg.length && msg[p] !== 0) p += msg[p] + 1;
+            p += 1;
+          }
+          const type = msg.readUInt16BE(p); p += 8;
+          const rdlen = msg.readUInt16BE(p); p += 2;
+          if (type === 1 && rdlen === 4) return finish([...msg.slice(p, p + 4)].join('.'));
+          p += rdlen;
+        }
+        finish(undefined);
+      } catch {
+        finish(undefined);
+      }
+    });
+    sock.on('error', () => finish(undefined));
+    setTimeout(() => finish(undefined), timeoutMs);
+    sock.send(packet, 53, server);
+  });
+}
+
+function qNameLen(msg, offset) {
+  let p = offset;
+  for (;;) {
+    if (p >= msg.length) return 0;
+    const l = msg[p];
+    if (l === 0) return p - offset + 1;
+    if ((l & 0xc0) === 0xc0) return p - offset + 2;
+    p += l + 1;
+  }
+}
+
 function resolveViaDoH(host) {
   if (MAP[host]) return Promise.resolve(MAP[host]);
   if (dnsCache.has(host)) return Promise.resolve(dnsCache.get(host));
   return new Promise((resolve, reject) => {
-    const req = https.get(
-      `https://1.1.1.1/dns-query?name=${encodeURIComponent(host)}&type=A`,
-      { headers: { accept: 'application/dns-json' }, timeout: 6000 },
-      (res) => {
-        let body = '';
-        res.on('data', (c) => (body += c));
-        res.on('end', () => {
-          try {
-            const json = JSON.parse(body);
-            const ip = (json.Answer || []).filter((a) => a.type === 1).map((a) => a.data)[0];
-            if (!ip) return reject(new Error(`no A record for ${host}`));
-            dnsCache.set(host, ip);
-            resolve(ip);
-          } catch (e) {
-            reject(e);
-          }
-        });
-      },
-    );
-    req.on('timeout', () => req.destroy(new Error('DoH timeout')));
-    req.on('error', reject);
+    const servers = ['223.5.5.5', '119.29.29.29', '114.114.114.114'];
+    (async () => {
+      for (const s of servers) {
+        const ip = await udpQueryA(host, s);
+        if (ip) { dnsCache.set(host, ip); return ip; }
+      }
+      // last resort: DoH (some networks allow it, some do not)
+      return await new Promise((res2, rej2) => {
+        const req = https.get(
+          `https://1.1.1.1/dns-query?name=${encodeURIComponent(host)}&type=A`,
+          { headers: { accept: 'application/dns-json' }, timeout: 6000 },
+          (resp) => {
+            let body = '';
+            resp.on('data', (c) => (body += c));
+            resp.on('end', () => {
+              try {
+                const json = JSON.parse(body);
+                const ip = (json.Answer || []).filter((a) => a.type === 1).map((a) => a.data)[0];
+                if (!ip) return rej2(new Error(`no A record for ${host}`));
+                res2(ip);
+              } catch (e) { rej2(e); }
+            });
+          },
+        );
+        req.on('timeout', () => req.destroy(new Error('DoH timeout')));
+        req.on('error', rej2);
+      });
+    })().then((ip) => { dnsCache.set(host, ip); resolve(ip); }).catch(reject);
   });
 }
 
-const server = net.createServer((client) => {
+function createServer() {
+return net.createServer((client) => {
   client.once('data', async (chunk) => {
     const head = chunk.toString('latin1');
     const m = /^CONNECT\s+([^\s:]+):(\d+)\s+HTTP\/1\.[01]/i.exec(head);
@@ -87,4 +151,10 @@ const server = net.createServer((client) => {
   });
 });
 
-server.listen(PORT, '127.0.0.1', () => process.stderr.write(`[relay] listening on 127.0.0.1:${PORT}\n`));
+}
+
+if (require.main === module) {
+  createServer().listen(PORT, '127.0.0.1', () => process.stderr.write(`[relay] listening on 127.0.0.1:${PORT}\n`));
+}
+
+module.exports = { resolveViaDoH, createServer, MAP };

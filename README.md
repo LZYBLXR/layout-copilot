@@ -67,4 +67,10 @@ MCP 客户端配置（示例见 [docs/mcp-config.example.json](docs/mcp-config.e
 | 3 个测试用例 | ⏳ 第 2–3 周 |
 | 演示视频 / 提交 | ⏳ 第 4 周 |
 
+## 本机环境备注
+
+- 本机 PATH 无 `node`：用 `load_workspace_dependencies` 拿到的 node 绝对路径运行即可。
+- 本机 DNS 把 `github.com` 解析到 `127.0.0.1`，`git push` 需经 `tools/gh-relay.js` 中继；
+  `tools/push.ps1` 已内置"直连失败→自动起中继→推送→关闭中继"的兜底。
+
 MIT License.
