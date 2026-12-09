@@ -18,9 +18,9 @@ function log(...a) {
 }
 
 function write(msg) {
-  const body = Buffer.from(JSON.stringify(msg), 'utf8');
-  process.stdout.write(`Content-Length: ${body.length}\r\n\r\n`);
-  process.stdout.write(body);
+  // MCP stdio transport is newline-delimited JSON (one message per line). Do NOT use LSP-style
+  // Content-Length framing here: hosts such as Claude Code and Cursor only speak newlines.
+  process.stdout.write(JSON.stringify(msg) + '\n');
 }
 
 function reply(id, result) {
@@ -126,3 +126,12 @@ function safeHandle(body, ctx) {
 }
 
 module.exports = { start, SERVER_INFO };
+
+// CLI entry: `node src/server.js` serves MCP over stdio. The project/session for live reads come
+// from the environment so an MCP host can configure them without extra args.
+if (require.main === module) {
+  start({
+    project: process.env.LPC_PROJECT || '',
+    session: process.env.LPC_SESSION || '',
+  });
+}

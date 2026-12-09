@@ -65,3 +65,12 @@
 - **丝印**：`pcb_PrimitiveString.getAll()` 在 4.1.117 上恒为 0 条（丝印未作为原语暴露），R12 因此标 skip。
 - **`round()` 返回 null**：collector 里 `round(undefined)` 会变成 `null`，`null - 0 === 0`，
   于是坐标缺失会被误判成"贴板边"。凡是用坐标的规则必须先过滤 `Number.isFinite`。
+
+## 10. MCP 传输
+
+- **stdio 用换行分隔的 JSON**，不是 LSP 的 Content-Length 分帧。第一版写成 Content-Length 后，
+  Claude Code / Cursor 这类宿主一个字节都读不到；现在只写 `JSON.stringify(msg) + "\n"`，读入两种格式都容错。
+- `src/server.js` 必须有 `require.main === module` 入口才能被 `node src/server.js` 直接跑；
+  只 `module.exports = { start }` 的话进程会静默退出 0，表现为"测试超时"，不是崩溃。
+- 端到端测试 `tests/mcp.test.js` 真起子进程、真发 initialize / tools/list / tools/call，
+  靠 `designPath` 指向 examples 里的快照，因此不依赖 EDA 是否在跑。

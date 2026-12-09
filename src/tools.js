@@ -6,12 +6,19 @@
  * read-back verification step, so the catalogue keeps `mode` on each entry.
  */
 
+const fs = require('node:fs');
 const eda = require('./eda');
 const rules = require('./rules');
 
 /* ---------- helpers ---------- */
 
+/**
+ * Read a design snapshot. With designPath (argument, ctx or LPC_DESIGN) it loads a saved
+ * design.json and never touches EDA — that is how the example and the tests run offline.
+ */
 function collect(ctx, include, args = {}) {
+  const designPath = args.designPath || ctx.designPath || process.env.LPC_DESIGN;
+  if (designPath) return JSON.parse(fs.readFileSync(designPath, 'utf8'));
   const s = ctx.session || eda.ensureSession(ctx.project).sessionId;
   return eda.invokeScript(s, 'collect.design.js', { include, ...args }, 240000);
 }
@@ -68,13 +75,13 @@ function summaryText(d) {
 
 /* ---------- tool implementations ---------- */
 
-async function designSummary(ctx) {
-  const d = collect(ctx, ['schematic', 'pcb', 'drc']);
+async function designSummary(ctx, args = {}) {
+  const d = collect(ctx, ['schematic', 'pcb', 'drc'], args);
   return { design: d, text: summaryText(d) };
 }
 
-async function getNetlist(ctx, args) {
-  const d = collect(ctx, ['schematic']);
+async function getNetlist(ctx, args = {}) {
+  const d = collect(ctx, ['schematic'], args);
   const minPins = Number.isFinite(args && args.minPins) ? args.minPins : 1;
   const filter = args && args.name ? new RegExp(args.name, 'i') : null;
   const nets = (d.schematic.nets || [])
@@ -91,8 +98,8 @@ async function getNetlist(ctx, args) {
   return { design: payload, text: JSON.stringify(payload) };
 }
 
-async function getDrc(ctx) {
-  const d = collect(ctx, ['schematic', 'pcb', 'drc']);
+async function getDrc(ctx, args = {}) {
+  const d = collect(ctx, ['schematic', 'pcb', 'drc'], args);
   const pcb = d.drc.pcb || { state: 'unknown', violations: [] };
   const notes = [];
 
@@ -120,8 +127,8 @@ async function getDrc(ctx) {
   return { design: payload, text: JSON.stringify(payload) };
 }
 
-async function reviewDesign(ctx, args) {
-  const d = collect(ctx, ['schematic', 'pcb', 'drc']);
+async function reviewDesign(ctx, args = {}) {
+  const d = collect(ctx, ['schematic', 'pcb', 'drc'], args);
   const only = args && Array.isArray(args.rules) && args.rules.length ? args.rules : null;
   const result = rules.runAll(d, { only });
   const payload = {
@@ -146,7 +153,16 @@ const TOOLS = [
     description:
       '读取当前打开的嘉立创EDA 工程的总体设计状态：工程/板名、原理图页与器件/网络/引脚数、PCB 板框尺寸、' +
       '走线段数与层分布、线宽分布、过孔与飞线数、两侧 DRC 结果。用于在任何评审开始前建立事实基线。',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    inputSchema: {
+      type: 'object',
+      properties: {
+        designPath: {
+          type: 'string',
+          description: '读取已保存的 design.json 快照（不连 EDA）。省略时读当前打开的工程。',
+        },
+      },
+      additionalProperties: false,
+    },
     handler: designSummary,
   },
   {
@@ -158,6 +174,10 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
+        designPath: {
+          type: 'string',
+          description: '读取已保存的 design.json 快照（不连 EDA）。省略时读当前打开的工程。',
+        },
         name: { type: 'string', description: '网络名过滤（不区分大小写的正则）' },
         minPins: { type: 'number', description: '只返回引脚数 >= 该值的网络（默认 1）' },
       },
@@ -175,6 +195,10 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
+        designPath: {
+          type: 'string',
+          description: '读取已保存的 design.json 快照（不连 EDA）。省略时读当前打开的工程。',
+        },
         rules: { type: 'array', items: { type: 'string' }, description: '只跑这些规则 id（默认全部）' },
       },
       additionalProperties: false,
@@ -187,7 +211,16 @@ const TOOLS = [
     description:
       '返回原理图 DRC 与 PCB DRC 的完整违规清单（规则名、类型、说明、坐标），并识别“Import Changes / ' +
       'Netlist Error”是否为导入时间戳过期导致的假警报（通过比对两侧网络名集合判断）。',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    inputSchema: {
+      type: 'object',
+      properties: {
+        designPath: {
+          type: 'string',
+          description: '读取已保存的 design.json 快照（不连 EDA）。省略时读当前打开的工程。',
+        },
+      },
+      additionalProperties: false,
+    },
     handler: getDrc,
   },
 ];

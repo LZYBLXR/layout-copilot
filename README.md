@@ -16,10 +16,10 @@
 MCP host (Claude / Cursor / DSH …)
         │  JSON-RPC over stdio
         ▼
-layout-copilot  ──  src/server.js     零依赖 MCP 传输（Content-Length 帧）
+layout-copilot  ──  src/server.js     零依赖 MCP 传输（换行分隔 JSON）
                    src/eda.js         调 lceda-pro CLI：session / invoke / 产物落盘
-                   src/tools.js       工具目录（W1：三个只读工具）
-                   src/rules/…        规则引擎（W2 起）
+                   src/tools.js       工具目录（四个只读工具）
+                   src/rules/…        规则引擎（12 条规则）
         │  `cli invoke` 在编辑器内执行
         ▼
 mcp/scripts/collect.design.js   编辑器内读数脚本（Source API + 网表 + PCB 原语 + DRC）
@@ -43,8 +43,11 @@ node bin/lpc.js snapshot --project "...\555呼吸灯板.eprj3" --out examples/55
 # 3) 作为 MCP 服务端
 node bin/lpc.js serve --project "...\555呼吸灯板.eprj3"
 
-# 4) 传输层自测（initialize / tools/list / 三个 tools/call）
-node tests/mcp_smoke.js --project "...\555呼吸灯板.eprj3"
+# 4) 离线评审（不连 EDA，读已保存的 design.json）
+node bin/lpc.js review --design examples/555-breath-led/design.json
+
+# 5) 测试：9 项规则单测 + 1 项 MCP 端到端（真起 server.js 走 stdio）
+npm test
 ```
 
 MCP 客户端配置（示例见 [docs/mcp-config.example.json](docs/mcp-config.example.json)）：
@@ -57,13 +60,24 @@ MCP 客户端配置（示例见 [docs/mcp-config.example.json](docs/mcp-config.e
 首次调用某工具时会先 `open` 工程（约 1–3 s），之后复用同一会话；`snapshot` 与每次 `tools/call`
 都会重新读一遍工程，所以改完板子直接再问一次即可。
 
+## 工具
+
+| 工具 | 作用 |
+| --- | --- |
+| `design_summary` | 工程/板名、页与器件/网络/引脚数、板框、走线与线宽分布、过孔、飞线、两侧 DRC |
+| `get_netlist` | 网表（可按网络名正则、最小引脚数过滤） |
+| `get_drc` | 两侧 DRC 明细，并识别 "Import Changes" 假警报（比对两侧网络名集合） |
+| `review_design` | 12 条工程规则（R01–R12），返回按 error → warn → info 排序、带坐标与证据的问题清单 |
+
+四个工具都接受 `designPath`：给出已保存的 `design.json` 时离线评审，不给时读当前打开的工程。
+
 ## 状态
 
 | 阶段 | 状态 |
 |---|---|
 | 计划定稿 | ✅ 2026-12-04 |
-| MCP 服务骨架 + 读数层（3 工具） | ✅ 2026-12-09 |
-| 规则引擎 + 12 条规则 | ⏳ 第 1–3 周 |
+| MCP 服务骨架 + 读数层（4 工具） | ✅ 2026-12-09 |
+| 规则引擎 + 12 条规则 | ✅ 2026-12-09（初版，例板跑出 R04/R06/R11 等真实问题） |
 | 3 个测试用例 | ⏳ 第 2–3 周 |
 | 演示视频 / 提交 | ⏳ 第 4 周 |
 

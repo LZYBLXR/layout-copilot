@@ -6,6 +6,7 @@
  *   lpc doctor                       check the EasyEDA CLI, sessions and (optionally) a project
  *   lpc snapshot --project <x.eprj3> [--out dir] [--session id]
  *   lpc serve    --project <x.eprj3> [--session id]      MCP server on stdio
+ *   lpc review   --design design.json [--out report.md]  run the 12 rules on a saved snapshot (no EDA)
  *
  * The project path defaults to LP_PROJECT, the session to the live session that has that project.
  */
@@ -77,6 +78,24 @@ async function cmdSnapshot(opts) {
   console.log(`会话 ${session}；规则 ${review.ruleCount} 条 → error ${review.counts.error} / warn ${review.counts.warn} / info ${review.counts.info}`);
 }
 
+function cmdReview(opts) {
+  const designPath = opts.design || process.env.LPC_DESIGN;
+  if (!designPath) throw new Error('缺少 --design（已保存的 design.json）');
+  const design = JSON.parse(fs.readFileSync(path.resolve(designPath), 'utf8'));
+  const review = rules.runAll(design);
+  const merged = { ...design, review };
+  const text = report.build(merged, { source: path.resolve(designPath), review });
+  if (opts.out) {
+    const outPath = path.resolve(opts.out);
+    fs.writeFileSync(outPath, text + '\n', 'utf8');
+    console.log('已写入：' + outPath);
+  } else {
+    console.log(text);
+  }
+  const counts = review.counts;
+  console.error(`规则 ${review.ruleCount} 条 → error ${counts.error} / warn ${counts.warn} / info ${counts.info}`);
+}
+
 function cmdServe(opts) {
   const project = needProject(opts);
   const session = opts.session || eda.ensureSession(project).sessionId;
@@ -87,12 +106,13 @@ async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const cmd = opts._[0];
   if (!cmd || cmd === 'help' || cmd === '--help') {
-    console.log('用法：lpc <doctor|snapshot|serve> [--project <x.eprj3>] [--session <id>] [--out <dir>]');
+    console.log('用法：lpc <doctor|snapshot|serve|review> [--project <x.eprj3>] [--session <id>] [--design <design.json>] [--out <path>]');
     return;
   }
   if (cmd === 'doctor') return cmdDoctor(opts);
   if (cmd === 'snapshot') return cmdSnapshot(opts);
   if (cmd === 'serve') return cmdServe(opts);
+  if (cmd === 'review') return cmdReview(opts);
   throw new Error(`未知命令：${cmd}`);
 }
 
