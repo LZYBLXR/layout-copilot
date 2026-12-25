@@ -109,10 +109,21 @@ const out = {
   warnings: [],
 };
 
-await eda.dmt_Project.waitForReady(undefined, 60000);
-const proj = await eda.dmt_Project.getCurrentProjectInfo();
-const board = (proj.data || []).find((x) => x.itemType === 'Board');
-if (!board) throw new Error('NO_BOARD: project has no Board item');
+// Wait until the opened project is loaded AND its document tree is populated. Neither
+// `dmt_Project.waitForReady(undefined)` (returns a boolean, does not block) nor `getReadyState`
+// (`ready` can come before the tree fills) is sufficient: keep polling `getCurrentProjectInfo`
+// until a Board item with at least one schematic page exists.
+let proj = null;
+let board = null;
+for (let i = 0; i < 120; i++) {
+  proj = await eda.dmt_Project.getCurrentProjectInfo();
+  board = proj && Array.isArray(proj.data) ? proj.data.find((x) => x.itemType === 'Board') : null;
+  if (board && board.schematic && Array.isArray(board.schematic.page) && board.schematic.page.length) break;
+  board = null;
+  await new Promise((r) => setTimeout(r, 1000));
+}
+if (!proj) throw new Error('PROJECT_NOT_READY: open the project first (lceda-pro open --path <x.eprj3>)');
+if (!board) throw new Error('NO_BOARD: project has no Board item with a schematic page');
 
 out.project = {
   uuid: proj.uuid,

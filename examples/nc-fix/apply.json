@@ -1,0 +1,42 @@
+﻿{
+  "schemaVersion": 1,
+  "request": {
+    "fixes": [
+      "NC"
+    ],
+    "apply": true,
+    "project": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\lpc-demo-nc\\demo-nc.eprj3"
+  },
+  "planned": [
+    {
+      "pin": "R6.2",
+      "primitiveId": "73e10c9223d6e03f",
+      "pinId": "73e10c9223d6e03f-e4",
+      "ok": true
+    }
+  ],
+  "applied": [
+    {
+      "pin": "R6.2",
+      "primitiveId": "73e10c9223d6e03f",
+      "pinId": "73e10c9223d6e03f-e4",
+      "ok": true
+    }
+  ],
+  "warnings": [],
+  "before": 1,
+  "beforePins": [
+    "R6.2"
+  ],
+  "after": 0,
+  "afterPins": [],
+  "verify": {
+    "applied": 1,
+    "before": 1,
+    "after": 0,
+    "delta": 1,
+    "remaining": [],
+    "confirmed": true
+  }
+}
+

@@ -18,7 +18,7 @@ MCP host (Claude / Cursor / DSH …)
         ▼
 layout-copilot  ──  src/server.js     零依赖 MCP 传输（换行分隔 JSON）
                    src/eda.js         调 lceda-pro CLI：session / invoke / 产物落盘
-                   src/tools.js       工具目录（四个只读工具）
+                   src/tools.js       工具目录（4 个只读 + 1 个写：fix_design）
                    src/rules/…        规则引擎（12 条规则）
         │  `cli invoke` 在编辑器内执行
         ▼
@@ -46,9 +46,23 @@ node bin/lpc.js serve --project "...\555呼吸灯板.eprj3"
 # 4) 离线评审（不连 EDA，读已保存的 design.json）
 node bin/lpc.js review --design examples/555-breath-led/design.json
 
-# 5) 测试：9 项规则单测 + 1 项 MCP 端到端（真起 server.js 走 stdio）
+# 5) 写侧：悬空引脚修复（默认 dry-run，--apply 才写入；需要 EDA 会话）
+node bin/lpc.js fix --project "...\555呼吸灯板.eprj3" --fix NC
+node bin/lpc.js fix --project "...\555呼吸灯板.eprj3" --fix NC --apply
+
+# 6) 测试：10 项规则单测 + 1 项 MCP 端到端（真起 server.js 走 stdio）
 npm test
+
+# 7) 三个可复现用例（-SkipEda 只跑离线两例）
+powershell -NoProfile -ExecutionPolicy Bypass -File tests\run-cases.ps1 -SkipEda
+powershell -NoProfile -ExecutionPolicy Bypass -File tests\run-cases.ps1
+
+# 8) 一键端到端演示（复制例板 → 制造悬空 → 修复 → 回读验证，不碰原始工程）
+powershell -NoProfile -ExecutionPolicy Bypass -File tests\demo-nc.ps1 -EdaExe $env:LCEDA_EXE
 ```
+
+更多：[规则与阈值](docs/RULES.md)、[三个用例](docs/CASES.md)、[录屏脚本](docs/DEMO_SCRIPT.md)、
+[踩坑笔记](docs/API_NOTES.md)、[提交对照](docs/SUBMISSION.md)。
 
 MCP 客户端配置（示例见 [docs/mcp-config.example.json](docs/mcp-config.example.json)）：
 
@@ -68,8 +82,14 @@ MCP 客户端配置（示例见 [docs/mcp-config.example.json](docs/mcp-config.e
 | `get_netlist` | 网表（可按网络名正则、最小引脚数过滤） |
 | `get_drc` | 两侧 DRC 明细，并识别 "Import Changes" 假警报（比对两侧网络名集合） |
 | `review_design` | 12 条工程规则（R01–R12），返回按 error → warn → info 排序、带坐标与证据的问题清单 |
+| `fix_design` | **写工具（默认 dry-run）**：把评审出的安全项变成修复。v0.1 只做 `NC`（悬空引脚打"不连接"），落盘后回读编辑器 DRC 自我验证 |
 
-四个工具都接受 `designPath`：给出已保存的 `design.json` 时离线评审，不给时读当前打开的工程。
+前四个工具都接受 `designPath`：给出已保存的 `design.json` 时离线评审，不给时读当前打开的工程。
+`fix_design` 必须连真实工程（它要写回源数据），并强制 `apply:true` 才真正写入，单次上限 `maxApply`（默认 20）。
+
+写侧的证据链：DRC `CHECKFLOATPIN` 定位引脚 → `sch_SourcePrimitiveComponent.get` 换出 `pinId` →
+`sch_SourcePin.setNoConnect` 写入 → `SCH_SourceDocument.waitForPersistReady` 等落盘 → 重新跑 DRC 证明
+`CHECKFLOATPIN` 归零。脚本在 `mcp/scripts/apply.fix.js`。
 
 ## 状态
 
@@ -78,8 +98,9 @@ MCP 客户端配置（示例见 [docs/mcp-config.example.json](docs/mcp-config.e
 | 计划定稿 | ✅ 2026-12-04 |
 | MCP 服务骨架 + 读数层（4 工具） | ✅ 2026-12-09 |
 | 规则引擎 + 12 条规则 | ✅ 2026-12-09（初版，例板跑出 R04/R06/R11 等真实问题） |
-| 3 个测试用例 | ⏳ 第 2–3 周 |
-| 演示视频 / 提交 | ⏳ 第 4 周 |
+| 写侧闭环：`fix_design` 修 + 回读验证 | ✅ 2026-12-25（`examples/nc-fix/` 是端到端证据） |
+| 3 个测试用例（好坏对比） | ✅ 2026-12-25（`docs/CASES.md`，均可由 `tests/run-cases.ps1` 复现） |
+| 演示脚本（录屏用） | ✅ 2026-12-25（`docs/DEMO_SCRIPT.md`，一条命令跑通） |
 
 ## 本机环境备注
 

@@ -144,6 +144,27 @@ async function reviewDesign(ctx, args = {}) {
   return { design: payload, text: JSON.stringify(payload) };
 }
 
+/**
+ * Write-side tool (W2): turn review findings into applied fixes with read-back verification.
+ *
+ * v0.1 supports one fix, `NC`: mark dangling pins (nets with a single pin) as No-Connect so
+ * schematic DRC stops reporting them and a human reviewer can see the intent. The script
+ * (mcp/scripts/apply.fix.js) resolves `DESIGNATOR.pinNumber` -> source pinId, writes through
+ * `sch_SourcePin.setNoConnect`, waits for persist, then re-reads the netlist and reports the delta.
+ *
+ * `apply` defaults to false: a dry run returns the plan and writes nothing.
+ */
+async function fixDesign(ctx, args = {}) {
+  const fixes = Array.isArray(args.fixes) && args.fixes.length ? args.fixes : ['NC'];
+  const apply = args.apply === true;
+  const payload = { fixes, apply };
+  if (!apply) payload.hint = 'dry run: pass apply:true to write into the project';
+  const s = ctx.session || eda.ensureSession(ctx.project).sessionId;
+  const result = eda.invokeScript(s, 'apply.fix.js', { fixes, apply, maxApply: args.maxApply }, 300000);
+  const merged = { ...result, request: { ...payload, maxApply: args.maxApply } };
+  return { design: merged, text: JSON.stringify(merged) };
+}
+
 /* ---------- catalogue ---------- */
 
 const TOOLS = [
@@ -222,6 +243,24 @@ const TOOLS = [
       additionalProperties: false,
     },
     handler: getDrc,
+  },
+  {
+    name: 'fix_design',
+    mode: 'write',
+    description:
+      '修复类工具（会改工程）。当前支持 fixes:["NC"]：把“只有 1 个引脚的悬空网络”标成 No-Connect，' +
+      '写后回读网表并返回 before/after 差值。默认 dry run（apply:false）只给计划不动工程；apply:true 才写入。' +
+      '单次最多写 maxApply 个（默认 20），防止误改整板。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        fixes: { type: 'array', items: { type: 'string' }, description: '要执行的修复类型，v0.1 仅支持 ["NC"]' },
+        apply: { type: 'boolean', description: 'true 才真正写入工程；默认 false 只返回计划' },
+        maxApply: { type: 'number', description: '最多写入几个修复（默认 20）' },
+      },
+      additionalProperties: false,
+    },
+    handler: fixDesign,
   },
 ];
 

@@ -60,7 +60,7 @@ test("MCP server speaks JSON-RPC: initialize, tools/list, tools/call", async (t)
 
     const list = await call("tools/list", {});
     const names = list.result.tools.map((x) => x.name).sort();
-    assert.deepEqual(names, ["design_summary", "get_drc", "get_netlist", "review_design"]);
+    assert.deepEqual(names, ["design_summary", "fix_design", "get_drc", "get_netlist", "review_design"]);
 
     const design = path.join(ROOT, "examples", "555-breath-led", "design.json");
     const nl = await call("tools/call", { name: "get_netlist", arguments: { designPath: design, minPins: 3 } });

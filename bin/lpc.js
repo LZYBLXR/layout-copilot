@@ -7,6 +7,7 @@
  *   lpc snapshot --project <x.eprj3> [--out dir] [--session id]
  *   lpc serve    --project <x.eprj3> [--session id]      MCP server on stdio
  *   lpc review   --design design.json [--out report.md]  run the 12 rules on a saved snapshot (no EDA)
+ *   lpc fix      --project <x.eprj3> [--fix NC] [--apply]  write dangling-pin No-Connect flags (dry run by default)
  *
  * The project path defaults to LP_PROJECT, the session to the live session that has that project.
  */
@@ -87,6 +88,7 @@ function cmdReview(opts) {
   const text = report.build(merged, { source: path.resolve(designPath), review });
   if (opts.out) {
     const outPath = path.resolve(opts.out);
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
     fs.writeFileSync(outPath, text + '\n', 'utf8');
     console.log('已写入：' + outPath);
   } else {
@@ -94,6 +96,20 @@ function cmdReview(opts) {
   }
   const counts = review.counts;
   console.error(`规则 ${review.ruleCount} 条 → error ${counts.error} / warn ${counts.warn} / info ${counts.info}`);
+}
+
+function cmdFix(opts) {
+  const project = needProject(opts);
+  const session = opts.session || eda.ensureSession(project).sessionId;
+  const fixes = String(opts.fix || 'NC').split(',').map((s) => s.trim()).filter(Boolean);
+  const apply = opts.apply === true || opts.apply === 'true';
+  const result = eda.invokeScript(session, 'apply.fix.js', { fixes, apply, maxApply: opts['max-apply'] ? Number(opts['max-apply']) : undefined }, 300000);
+  const out = { ...result, request: { fixes, apply, project } };
+  console.log(JSON.stringify(out, null, 2));
+  if (apply && out.verify && out.verify.confirmed === false) {
+    console.error('注意：写入后回读没有看到悬空引脚减少，请人工确认。');
+    process.exitCode = 2;
+  }
 }
 
 function cmdServe(opts) {
@@ -106,13 +122,14 @@ async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const cmd = opts._[0];
   if (!cmd || cmd === 'help' || cmd === '--help') {
-    console.log('用法：lpc <doctor|snapshot|serve|review> [--project <x.eprj3>] [--session <id>] [--design <design.json>] [--out <path>]');
+    console.log('用法：lpc <doctor|snapshot|serve|review|fix> [--project <x.eprj3>] [--session <id>] [--design <design.json>] [--out <path>] [--fix NC] [--apply] [--max-apply n]');
     return;
   }
   if (cmd === 'doctor') return cmdDoctor(opts);
   if (cmd === 'snapshot') return cmdSnapshot(opts);
   if (cmd === 'serve') return cmdServe(opts);
   if (cmd === 'review') return cmdReview(opts);
+  if (cmd === 'fix') return cmdFix(opts);
   throw new Error(`未知命令：${cmd}`);
 }
 

@@ -9,20 +9,40 @@
 
 const R10 = {
   id: 'R10',
-  title: '单引脚网络（悬空）',
+  title: '悬空引脚（未连接）',
   level: 'warn',
+  /**
+   * Single source of truth: the editor's own schematic DRC rule CHECKFLOATPIN — the authority on
+   * "this pin has nothing attached". The Protel2 netlist cannot decide this: it omits one-pin nets
+   * (a dangling pin is invisible), and a pin marked No-Connect still appears as a one-pin net, so a
+   * netlist heuristic reports exactly the pins that were deliberately disconnected.
+   */
   run({ design, cfg }) {
     if (!cfg.connectivity.flagSinglePinNets) return { checked: 0, findings: [] };
-    const nets = (design.schematic && design.schematic.nets) || [];
-    const findings = nets.filter((n) => n.pinCount <= 1).map((n) => ({
+    const drcItems = (design.drc && design.drc.schematic && design.drc.schematic.items) || null;
+    if (!drcItems) {
+      // Without the editor's schematic DRC there is no honest way to decide "this pin has nothing
+      // attached": the Protel2 netlist omits one-pin nets (a dangling pin is invisible) and a pin
+      // deliberately marked No-Connect still shows up as a one-pin net. Say so instead of guessing.
+      return { checked: 0, skipped: '原理图 DRC 数据不可用，无法判定悬空引脚（不猜测）' };
+    }
+    const floating = [];
+    for (const item of drcItems) {
+      if (!item || item.rule !== 'CHECKFLOATPIN') continue;
+      for (const p of item.primitives || []) {
+        floating.push({ designator: p.designator || '', pinNumber: p.name != null ? String(p.name) : '', pinId: p.primitiveId });
+      }
+    }
+    const findings = floating.map((p) => ({
       rule: 'R10',
       level: 'warn',
-      title: `网络 ${n.name} 只有 ${n.pinCount} 个引脚`,
-      detail: '单引脚网络通常意味着漏连线或多余的网络标签，PCB 上会表现为一段孤立的铜。',
-      evidence: { net: n.name, pins: n.pins },
-      suggestion: '确认该引脚是否本该接其它网络；若是刻意悬空，请加"不连接"标记并说明原因。',
+      title: `引脚 ${p.designator}.${p.pinNumber} 悬空`,
+      detail: '该引脚没有连到任何网络（原理图 DRC 规则 CHECKFLOATPIN 判定）。悬空输入会引入不确定电平，' +
+        'PCB 上也会留下孤立焊盘。',
+      evidence: { designator: p.designator, pinNumber: p.pinNumber, pinId: p.pinId },
+      suggestion: '若本该接线，补上连线；若刻意不接，加"不连接"(No-Connect) 标记并说明原因。',
     }));
-    return { checked: nets.length, findings };
+    return { checked: drcItems.length, findings };
   },
 };
 

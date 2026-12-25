@@ -66,16 +66,41 @@ test('R05 flags a width jump inside one net', () => {
   assert.strictEqual(find(res, 'R05').length, 1);
 });
 
-// R10: a net with one pin is suspicious
-test('R10 flags a single-pin net', () => {
+// R10 without schematic DRC data must not guess: the netlist omits one-pin nets and No-Connect
+// pins still look like one-pin nets, so the honest answer is "cannot check".
+test('R10 skips (does not pass) when no schematic DRC is available', () => {
   const res = runAll(design({
-    nets: [
-      { name: 'A', pinCount: 2, pins: ['U1.1', 'R1.1'] },
-      { name: 'FLOAT', pinCount: 1, pins: ['U1.7'] },
-    ],
+    nets: [{ name: 'FLOAT', pinCount: 1, pins: ['U1.7'] }],
   }));
-  assert.strictEqual(find(res, 'R10').length, 1);
-  assert.ok(find(res, 'R10')[0].title.includes('FLOAT'));
+  assert.strictEqual(find(res, 'R10').length, 0);
+  const r10 = res.results.find((r) => r.id === 'R10');
+  assert.strictEqual(r10.status, 'skip');
+  assert.ok(/DRC/.test(r10.skipped));
+  assert.deepStrictEqual(r10.findings, []);
+});
+
+// R10 primary source: the editor's own schematic DRC (CHECKFLOATPIN), one finding per pin
+test('R10 uses schematic DRC floating-pin items when present', () => {
+  const d = design({});
+  d.drc = {
+    schematic: {
+      items: [
+        { rule: 'ATTRMATCHCODE', primitives: [] },
+        {
+          rule: 'CHECKFLOATPIN',
+          primitives: [
+            { primitiveId: 'abc-e4', designator: 'R6', name: '2' },
+            { primitiveId: 'def-e13', designator: 'D1', name: '1' },
+          ],
+        },
+      ],
+    },
+  };
+  const res = runAll(d);
+  const r10 = find(res, 'R10');
+  assert.strictEqual(r10.length, 2);
+  assert.ok(r10.some((f) => f.title.includes('R6.2')));
+  assert.ok(r10.some((f) => f.title.includes('D1.1')));
 });
 
 // R08: two parallel tracks 5 mil apart edge to edge

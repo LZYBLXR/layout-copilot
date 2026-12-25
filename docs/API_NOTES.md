@@ -74,3 +74,40 @@
   只 `module.exports = { start }` 的话进程会静默退出 0，表现为"测试超时"，不是崩溃。
 - 端到端测试 `tests/mcp.test.js` 真起子进程、真发 initialize / tools/list / tools/call，
   靠 `designPath` 指向 examples 里的快照，因此不依赖 EDA 是否在跑。
+
+## 11. 工程加载时序（W4 实测，最容易踩的坑）
+
+- `dmt_Project.waitForReady(undefined, 60000)` 是 **beta 且不阻塞**：立即返回一个 boolean，不能当"等加载完"用。
+- `dmt_Project.getReadyState()` 返回 `"notLoaded"` / `"ready"`；但 **`ready` 可能早于文档树填充**，
+  此时 `getCurrentProjectInfo().data` 还是 `[]`。
+- 新开会话后立刻 `invoke`，`getCurrentProjectInfo()` 可能是 `undefined`。可靠做法是**轮询**：
+  直到 `getCurrentProjectInfo().data` 里出现 `itemType === 'Board'` 且 `board.schematic.page.length > 0`
+  （本机 2–8 s）。`collect.design.js`、`apply.fix.js`、`demo.make-dangling.js` 都已按此实现，最多等 120 s。
+- 症状对照：没等够时脚本报 `Cannot read properties of undefined (reading 'data')`
+  或 `... (reading 'schematic')`；不是 API 不存在，是工程还没加载。
+
+## 12. 写侧 API（W4 实测）
+
+- 删除某引脚上的全部导线：`SCH_SourcePrimitiveWire.removePinWires({projectId, schematicName, pageName, primitiveId, pinId})`
+  （`SCH_SourcePrimitiveWire` 只有 `add` / `remove` / `removePinWires` 三个方法）。
+  `pinId` 形如 `<器件图元ID>-<模板引脚ID>`，直接取 `sch_SourcePrimitiveComponent.get({designator}).value.pins[].pinId`。
+- 加"不连接"：`sch_SourcePin.setNoConnect({projectId, schematicName, pageName, primitiveId, pinId, noConnect: true})`。
+- 写后必须等落盘：`sch_SourceDocument.waitForPersistReady({projectId, timeoutMs})`；网表/DRC 是画布派生数据，
+  没有等待接口，通常再延迟约 1 s 读取才稳。
+- 验证方式：写完重新 `sch_Drc.check(true, false, true)`，确认对应规则归零，而不是只信 `ok:true`。
+
+## 13. 悬空引脚与 No-Connect 的语义（规则设计直接相关）
+
+- 原理图 DRC 里"引脚没接任何东西"是 `CHECKFLOATPIN`，每个悬空引脚一条，primitives 带 `designator` 和引脚名。
+- "导线端悬空"是另一条规则 `SHOWDANDLING`（示例板自带一条 `$1N41`），与引脚无关，不要混用。
+- **加了 No-Connect 的引脚在 Protel2 网表里会表现为单引脚网络**。因此"单引脚网络 = 漏连线"是错的判据：
+  它既看不见真正的悬空引脚（网表省略单引脚网络），又会把有意 NC 的引脚全部误报（实测一次误报 24 条）。
+  R10 因此只用 DRC；没有 DRC 数据时返回 skip。
+
+## 14. 本机工具注意事项
+
+- Windows PowerShell 5.1 的 `ConvertFrom-Json` 解析 ~180 KB 的 `design.json` 会直接抛
+  `System.ArgumentException`；`tests/count-findings.js` 就是为此存在的（用 node 读）。
+- 同一环境里 `node -e "..."` 经 PowerShell 传参会丢引号，`require('fs')` 变成 `require(fs)`；
+  需要多行逻辑就写成独立 `.js` 文件，别用 `-e`。
+- `.ps1` 文件保持纯 ASCII，或存成 UTF-8 with BOM：PS 5.1 会把无 BOM 的 UTF-8 当中文 ANSI 读，中文会把解析器带崩。
